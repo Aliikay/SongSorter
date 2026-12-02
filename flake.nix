@@ -2,31 +2,34 @@
   description = "A Nix-flake-based Rust development environment";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
   };
 
-  outputs = inputs: let
-    supportedSystems = ["x86_64-linux"]; # "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
-  in {
-    devShells = forEachSupportedSystem (
-      {pkgs}: let
-        required-packages = with pkgs; [
-	  mpv
-	  
-          python312
-	  python312Packages.tkinter
-	  python312Packages.python-lsp-server
-	  python312Packages.jedi
-        ];
-      in {
-        default = pkgs.mkShell {
-          packages = required-packages;
+  outputs = { self, nixpkgs }: let
+    system = "x86_64-linux";
+    pkgs = import nixpkgs { inherit system; };
+    requiredPackages = with pkgs; [
+	mpv
 
-          env = {
-            LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath required-packages;
-          };
-        };
-      }
-    );
+        python3Packages.venvShellHook
+	python312
+	python312Packages.python-lsp-server
+	python312Packages.jedi
+    ];
+  in {
+    devShells.x86_64-linux.default = pkgs.mkShell {
+      venvDir = "./.venv";
+      buildInputs = requiredPackages;
+
+      postVenvCreation = ''
+	pip install -r ${./requirements.txt}
+      '';
+
+      shellHook = ''
+	venvShellHook
+      '';
+
+      LD_LIBRARY_PATH = "${pkgs.stdenv.cc.cc.lib}/lib";
+    };
   };
 }

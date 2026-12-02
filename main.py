@@ -60,6 +60,11 @@ def main():
     
     if args.use_save == "":
         files = get_all_files(args.i)
+
+        if len(files) == 0:
+            print("Error: there were no valid files found!\n    Valid file extensions are .wav, .mp3, .flac, .m4a, .ogg")
+            exit(1)
+        
         #files = [432, 1, 3, 12, 4, 5, 2, 4, 87, 9, 98, 100]
         random.shuffle(files)
         #sorter = MergeSort(args, [432, 1, 3, 12, 4, 5, 2, 4, 87, 9, 98, 100])
@@ -76,7 +81,7 @@ def main():
     results_full_info = []
     
     print("Finished sorting! Results:")
-    print(results)
+    #print(results)
 
     results_filename = os.path.join(args.i, "SORTER_RESULTS.txt") if args.o == "" else args.o
     with(open(results_filename, "w")) as file:
@@ -90,11 +95,11 @@ def main():
     print("Wrote results to " + results_filename)
 
 def get_all_files(start_path: str) -> list[str]:
+    print("Discovering valid files in " + start_path)
     discovered_files = []
     for root, dirs, files in os.walk(start_path, followlinks=True):
         for file in files:
             current_path = os.path.join(root, file)
-            print(current_path)
 
             if is_file_valid(current_path):
                 discovered_files.append(current_path)
