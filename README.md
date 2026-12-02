@@ -10,7 +10,7 @@ pip install -r requirements.txt
 
 # Usage
 To use this program, simply use the ```-i``` flag to point it at a directory of songs you would like to sort through.
-```python
+```bash
 python main.py -i ~/Music/ExampleFolder
 ```
 
@@ -20,11 +20,17 @@ Once you finish sorting, the program will save a file containing the song names 
 
 ## Quitting and resuming later
 The program makes a complete autosave of your progress every time you choose a song. By default, these will be placed in ```.saves``` in the current working directory. You can exit the sorter at anytime by pressing ```e```. To resume your progress, use the ```--resume``` flag, like so
-```python
+```bash
 python main.py -i ~/Music/ExampleFolder --resume .saves
 ```
 
 You may also resume from a specific save with the ```--use-save``` flag, like so
-```python
+```bash
 python main.py -i ~/Music/ExampleFolder --use-save .saves/save--5227548579277687678.json
+```
+
+## Configuration
+You may wish to change the default volume songs are played at. This can be done with the --volume argument.
+```bash
+python main.py -i ~/Music/ExampleFolder --volume 30
 ```
