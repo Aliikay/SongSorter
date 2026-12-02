@@ -1,4 +1,7 @@
 # Installation
+## Nix
+If you have nix installed, you can simply clone this repo and run ```nix develop``` to automatically download all the required dependancies.
+
 ## Manual
 To use this repository you will need an installation of python, as well as mpv (for music preview). Once cloned, you can run the following command to install the necessary dependancies.
 ```bash
