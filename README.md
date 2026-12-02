@@ -20,3 +20,8 @@ The program makes a complete autosave of your progress every time you choose a s
 ```python
 python main.py -i ~/Music/ExampleFolder --resume .saves
 ```
+
+You may also resume from a specific save with the ```--use-save``` flag, like so
+```python
+python main.py -i ~/Music/ExampleFolder --use-save .saves/save--5227548579277687678.json
+```
