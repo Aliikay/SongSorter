@@ -27,6 +27,10 @@ def main():
                         type = str,
                         default = "",
                         required = False)
+    parser.add_argument("--resume",
+                        help = "Saves folder to recover from",
+                        default = "",
+                        required = False)
     parser.add_argument("--volume",
                         help = "Volume to pass to mpv",
                         type = str,
@@ -40,17 +44,30 @@ def main():
         print("    " + arg + " = " + getattr(args, arg))
 
     sorter = None
+    if args.resume != "":
+        max_mtime = 0
+        max_filepath = ""
+        for dirname,subdirs,files in os.walk(args.resume):
+            for fname in files:
+                full_path = os.path.join(dirname, fname)
+                mtime = os.stat(full_path).st_mtime
+                if mtime > max_mtime:
+                    max_mtime = mtime
+                    max_dir = dirname
+                    max_file = fname
+                    max_filepath = full_path
+        args.use_save = max_filepath
+    
     if args.use_save == "":
         files = get_all_files(args.i)
         #files = [432, 1, 3, 12, 4, 5, 2, 4, 87, 9, 98, 100]
         random.shuffle(files)
-        print(files)
         #sorter = MergeSort(args, [432, 1, 3, 12, 4, 5, 2, 4, 87, 9, 98, 100])
         sorter = MergeSort(args, files)
         sorter.start()
     else:
-        sorter = MergeSort.recover_from_save(args.use_save)
-        print("Using existing save!")
+        sorter = MergeSort.recover_from_save(args)
+        print("Using saves from " + args.use_save)
         sorter.start()
 
     results = sorter.get_results()
@@ -74,7 +91,7 @@ def main():
 
 def get_all_files(start_path: str) -> list[str]:
     discovered_files = []
-    for root, dirs, files in os.walk(start_path):
+    for root, dirs, files in os.walk(start_path, followlinks=True):
         for file in files:
             current_path = os.path.join(root, file)
             print(current_path)

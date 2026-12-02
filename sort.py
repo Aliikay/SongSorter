@@ -5,6 +5,8 @@ import numbers
 from pydub.utils import mediainfo
 import jsonpickle
 import time
+import random
+import math
 
 class MergeSort:
     def __init__(self, args = None, items = None, state = None):
@@ -31,13 +33,16 @@ class MergeSort:
     def get_results(self):
         return self.state.items
 
-    def recover_from_save(save):
-        if not os.path.isfile(save):
+    def recover_from_save(args):
+        if not os.path.isfile(args.use_save):
             print("Fatal error: the save path \"" + save + "\" does not exist!")
             exit(-1)
 
-        with open(save, "r") as file:
-            return MergeSort(state=jsonpickle.decode(file.read()))
+        with open(args.use_save, "r") as file:
+            sorter = MergeSort(state=jsonpickle.decode(file.read()))
+            sorter.args = args
+            sorter.state.args = args
+            return sorter
 
 class MergeSortState:
     def __init__(self, args, items):
@@ -45,9 +50,10 @@ class MergeSortState:
         self.items = items
 
         # State
+        self.battleCount = 0
         self.n = None
         self.currSize = None
-        self.leftStart = None
+        self.leftStart = -1
         self.mid = None
         self.rightEnd = None
 
@@ -113,35 +119,47 @@ class MergeSortState:
                 return 1
 
         return self.compare_songs(a, b)
-
+    
     def compare_songs(self, a, b):
+        def pick_randomly():
+            sel = random.random()
+            if sel < 0.5:
+                return "q"
+            return "z"
+            
         os.system('cls' if os.name == 'nt' else 'clear')
 
+        self.battleCount += 1
+        print("Battle #" + str(self.battleCount) + "   (~" + str(round(self.battleCount / (len(self.items) * math.log2(len(self.items))) * 1000) / 10) + "%)")
         print("\n\n\n\n")
         print_track_details(a)
-        print("")
+        print("\n")
         print_track_details(b)
         print("\n\n")
 
-        print("Pick Top Track: q  \\  Pick Bottom Track: z  \\  Preview Top Track: [  \\  Preview Bottom Track: ]")
+        print("Pick Top Track: q    Pick Bottom Track: z    Preview Top Track: o/[    Preview Bottom Track: m/]   Exit: e")
 
         while True:
-            selection = "z"#input("> ")
+            selection = input("> ")
+            #selection = pick_randomly()
             if selection == "q":
                 return -1
             if selection == "z":
                 return 1
 
-            if selection == "[":
+            if selection == "[" or selection == "o":
                 preview_song(self.args, a)
-            if selection == "]":
+            if selection == "]" or selection == "m":
                 preview_song(self.args, b)
+
+            if selection == "e":
+                print("Goodbye!")
+                exit()
 
         return 0
 
     # Main sorting function
     def sort(self):
-        print("Sorting with " + str(self.__dict__))
         if self.n is None:
             self.n = len(self.items)
 
@@ -153,7 +171,8 @@ class MergeSortState:
 
             # Pick starting points of different
             # subarrays of current size
-            self.leftStart = 0
+            if self.leftStart == -1:
+                self.leftStart = 0
                 
             while self.leftStart < self.n - 1:
 
@@ -163,6 +182,7 @@ class MergeSortState:
 
                 # Merge the subarrays arr[leftStart...mid]
                 # and arr[mid+1...rightEnd]
+                print(self.mergeState)
                 if self.mergeState == None:
                     self.mergeState = MergeSortState.MergeState(self.items, self.leftStart, self.mid, self.rightEnd)
                 self.merge(self.items, self.leftStart, self.mid, self.rightEnd)
@@ -172,6 +192,7 @@ class MergeSortState:
 
                 self.save()
 
+            self.leftStart = -1
             self.currSize = 2 * self.currSize
 
     def save(self):
@@ -195,11 +216,21 @@ def get_track_info(track):
     }
 
     info = mediainfo(track)
+    #print(info)
 
     if "TAG" not in info:
-        print(track)
+        #print(track)
         return res
     tags = info["TAG"]
+
+    if "title" in tags:
+        res["title"] = tags["title"]
+    if "artist" in tags:
+        res["artist"] = tags["artist"]
+    if "album" in tags:
+        res["album"] = tags["album"]
+    if "discsubtitle" in tags:
+        res["subalbum"] = tags["discsubtitle"]
 
     if "Title" in tags:
         res["title"] = tags["Title"]

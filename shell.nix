@@ -17,6 +17,7 @@ pkgs.mkShell {
     python312
     python312Packages.tkinter
     python312Packages.python-lsp-server
+    python312Packages.jedi
   ];
 
   postVenvCreation = ''
